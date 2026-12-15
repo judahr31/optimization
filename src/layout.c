@@ -2,7 +2,7 @@
 
 int tile_size_bytes(void) {
     /* TODO */
-    return 0;
+    return 60;
 }
 
 int tile_type_offset(void) {
@@ -12,62 +12,50 @@ int tile_type_offset(void) {
 
 int tile_values_offset(void) {
     /* TODO */
-    return 0;
+    return 2;
 }
 
 int tile_deltas_offset(void) {
     /* TODO */
-    return 0;
+    return 26;
 }
 
 int tile_checksum_offset(void) {
     /* TODO */
-    return 0;
+    return 52;
 }
 
 int tile_dirty_offset(void) {
     /* TODO */
-    return 0;
+    return 56;
 }
 
 long tile_byte_offset(int row, int column, int columns) {
     /* TODO */
-    (void)row;
-    (void)column;
-    (void)columns;
-    return 0;
+    long tile_count = (long)row * columns + column;
+    return tile_count * tile_size_bytes();
 }
 
 long value_byte_offset(int row, int column, int lane, int columns) {
     /* TODO */
-    (void)row;
-    (void)column;
-    (void)lane;
-    (void)columns;
-    return 0;
+    long tile_count = (long)row * columns + column;
+    return tile_count * tile_size_bytes() + tile_values_offset() + lane * (long)sizeof(short);
 }
 
 long delta_byte_offset(int row, int column, int lane, int columns) {
     /* TODO */
-    (void)row;
-    (void)column;
-    (void)lane;
-    (void)columns;
-    return 0;
+    long tile_count = (long)row * columns + column;
+    return tile_count * tile_size_bytes() + tile_deltas_offset() + lane * (long)sizeof(short);
 }
 
 long checksum_byte_offset(int row, int column, int columns) {
     /* TODO */
-    (void)row;
-    (void)column;
-    (void)columns;
-    return 0;
+    long tile_count = (long)row * columns + column;
+    return tile_count * tile_size_bytes() + tile_checksum_offset();
 }
 
 long dirty_byte_offset(int row, int column, int columns) {
     /* TODO */
-    (void)row;
-    (void)column;
-    (void)columns;
-    return 0;
+    long tile_count = (long)row * columns + column;
+    return tile_count * tile_size_bytes() + tile_dirty_offset();
 }

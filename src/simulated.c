@@ -5,10 +5,36 @@ void process_grid_optimized_simulated(Tile *grid,
                                       int columns,
                                       Cache *cache) {
     /* TODO */
-    (void)grid;
-    (void)rows;
-    (void)columns;
-    (void)cache;
+    for (int row = 0; row < rows; row++) {
+        for (int column = 0; column < columns; column++) {
+            Tile *tile = &grid[row * columns + column];
+            int sum = 0;
+
+            for (int lane = 0; lane < TILE_LANES; lane++) {
+                short value;
+                short delta;
+                long value_address = value_byte_offset(row, column, lane, columns);
+                long delta_address = delta_byte_offset(row, column, lane, columns);
+
+                cache_access(cache, (int)value_address, 0);
+                value = tile->values[lane];
+
+                cache_access(cache, (int)delta_address, 0);
+                delta = tile->deltas[lane];
+
+                cache_access(cache, (int)value_address, 1);
+                tile->values[lane] = (short)(value + delta);
+                
+                sum += value + delta;
+            }
+
+            cache_access(cache, (int)checksum_byte_offset(row, column, columns), 1);
+            tile->checksum = sum;
+
+            cache_access(cache, (int)dirty_byte_offset(row, column, columns), 1);
+            tile->dirty = 1;
+        }
+    }
 }
 
 CacheChoice choose_cache_configuration(void) {
@@ -16,7 +42,7 @@ CacheChoice choose_cache_configuration(void) {
 
     /* TODO: choose one supported replacement, write, and allocation policy. */
     choice.replacement_policy = REPLACEMENT_FIFO;
-    choice.write_policy = WRITE_THROUGH;
+    choice.write_policy = WRITE_BACK;
     choice.allocation_policy = WRITE_ALLOCATE;
     return choice;
 }
